@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BsaSolutions — Gerador de Chave</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde:      #009E49;
+    --verde-esc:  #007A38;
+    --verde-glow: #00C85A;
+    --azul:       #0057A8;
+    --azul-esc:   #003F7D;
+    --azul-claro: #00AEEF;
+    --bg:         #0a0f1e;
+    --bg2:        #111827;
+    --bg3:        #1a2236;
+    --border:     rgba(0, 158, 73, 0.25);
+    --text:       #e8f4ff;
+    --muted:      #6b8caa;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Grade de fundo animada */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,158,73,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,158,73,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Brilho de fundo */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,87,168,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 560px;
+    padding: 40px;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,158,73,0.08), 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* Listra verde no topo do card */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 40px; right: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--verde), var(--azul-claro), transparent);
+    border-radius: 2px;
+  }
+
+  /* Logo */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .logo-shield {
+    width: 44px; height: 50px;
+    flex-shrink: 0;
+  }
+
+  .logo-text { line-height: 1; }
+
+  .logo-bsa {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .logo-sol {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--verde-glow);
+    letter-spacing: 4px;
+    margin-top: 1px;
+  }
+
+  .logo-divider {
+    width: 1px;
+    height: 40px;
+    background: var(--border);
+    margin: 0 4px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    line-height: 1.5;
+  }
+
+  /* Título da seção */
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: var(--verde);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Campo de input */
+  .field { margin-bottom: 20px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap input, .input-wrap textarea {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid rgba(0,158,73,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: none;
+  }
+
+  .input-wrap input:focus, .input-wrap textarea:focus {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(0,158,73,0.1);
+  }
+
+  .input-wrap input.mono {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* Botão gerar */
+  .btn-gerar {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--verde), var(--verde-esc));
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-gerar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    transition: left 0.4s;
+  }
+
+  .btn-gerar:hover::before { left: 100%; }
+  .btn-gerar:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,158,73,0.35); }
+  .btn-gerar:active { transform: translateY(0); }
+
+  /* Resultado */
+  .resultado {
+    margin-top: 28px;
+    background: var(--bg3);
+    border: 1px solid rgba(0,158,73,0.3);
+    border-radius: 14px;
+    padding: 24px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .resultado.visible { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .resultado-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .chave-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0,158,73,0.08);
+    border: 1px solid rgba(0,158,73,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .chave-valor {
+    flex: 1;
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: var(--verde-glow);
+  }
+
+  .btn-copiar {
+    background: rgba(0,158,73,0.15);
+    border: 1px solid rgba(0,158,73,0.3);
+    border-radius: 8px;
+    color: var(--verde-glow);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-copiar:hover { background: rgba(0,158,73,0.25); }
+  .btn-copiar.copiado { color: #fff; background: var(--verde); border-color: var(--verde); }
+
+  .aviso {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(0,87,168,0.12);
+    border: 1px solid rgba(0,174,239,0.2);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--azul-claro);
+    line-height: 1.6;
+  }
+
+  .aviso strong { color: #fff; }
+
+  /* Erro */
+  .erro {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: rgba(220,50,50,0.1);
+    border: 1px solid rgba(220,50,50,0.25);
+    border-radius: 8px;
+    font-size: 12px;
+    color: #ff6b6b;
+    display: none;
+  }
+  .erro.visible { display: block; }
+
+  /* Rodapé */
+  .footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Ondas decorativas no card */
+  .waves {
+    position: absolute;
+    top: 36px; right: 36px;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Ondas decorativas -->
+  <svg class="waves" width="36" height="36" viewBox="0 0 36 36" fill="none">
+    <path d="M28 18 Q34 18 28 18" stroke="#00AEEF" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 12 Q36 18 24 24" stroke="#00AEEF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M20 7  Q38 18 20 29" stroke="#00AEEF" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.6"/>
+    <circle cx="28" cy="18" r="2.5" fill="#00AEEF"/>
+  </svg>
+
+  <!-- Logo -->
+  <div class="logo">
+    <svg class="logo-shield" viewBox="0 0 44 50" fill="none">
+      <path d="M4 6 Q4 2 8 2 L36 2 Q40 2 40 6 L40 30 Q40 46 22 50 Q4 46 4 30 Z" fill="rgba(0,158,73,0.15)" stroke="#009E49" stroke-width="1.5"/>
+      <path d="M4 6 Q4 2 8 2 L36 2 Q40 2 40 6 L40 30 Q40 46 22 50 Q4 46 4 30 Z" fill="rgba(255,255,255,0.06)"/>
+      <polyline points="12,27 19,35 33,18" stroke="#00C85A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div class="logo-text">
+      <div class="logo-bsa">BSA</div>
+      <div class="logo-sol">SOLUTIONS</div>
+    </div>
+    <div class="logo-divider"></div>
+    <div class="logo-sub">Gerador de<br>Chave de Ativação</div>
+  </div>
+
+  <div class="section-title">Dados do cliente</div>
+
+  <!-- Campo Fingerprint -->
+  <div class="field">
+    <label>Fingerprint do computador</label>
+    <div class="input-wrap">
+      <input type="text" id="fingerprint" class="mono"
+        placeholder="Cole aqui o fingerprint enviado pelo cliente..."
+        autocomplete="off" spellcheck="false"/>
+    </div>
+  </div>
+
+  <!-- Campo Nome (opcional) -->
+  <div class="field">
+    <label>Nome do cliente (opcional)</label>
+    <div class="input-wrap">
+      <input type="text" id="nomeCliente" placeholder="Ex: Empresa ABC Ltda"/>
+    </div>
+  </div>
+
+  <div class="erro" id="erro">Fingerprint inválido ou vazio. Cole o código completo enviado pelo cliente.</div>
+
+  <button class="btn-gerar" onclick="gerarChave()">GERAR CHAVE DE ATIVAÇÃO</button>
+
+  <!-- Resultado -->
+  <div class="resultado" id="resultado">
+    <div class="resultado-label">Chave gerada para este computador</div>
+    <div class="chave-display">
+      <span class="chave-valor" id="chaveValor">—</span>
+      <button class="btn-copiar" id="btnCopiar" onclick="copiarChave()">Copiar</button>
+    </div>
+    <div class="aviso" id="avisoCliente">
+      <strong>Envie esta chave para o cliente.</strong><br>
+      Ela funciona <strong>somente</strong> no computador que enviou o fingerprint acima.
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">BsaSolutions &nbsp;·&nbsp; Uso interno &nbsp;·&nbsp; Não compartilhe esta ferramenta</div>
+
+<script>
+  const SALT = "BsaSolutions@2026";
+
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+
+  async function gerarChave() {
+    const fp    = document.getElementById('fingerprint').value.trim().toUpperCase();
+    const nome  = document.getElementById('nomeCliente').value.trim();
+    const erro  = document.getElementById('erro');
+    const res   = document.getElementById('resultado');
+
+    if (!fp || fp.length < 10) {
+      erro.classList.add('visible');
+      res.classList.remove('visible');
+      return;
+    }
+
+    erro.classList.remove('visible');
+
+    const hash  = await sha256(fp + SALT);
+    const chave = hash.substring(0, 16);
+
+    document.getElementById('chaveValor').textContent = chave;
+
+    const aviso = document.getElementById('avisoCliente');
+    if (nome) {
+      aviso.innerHTML = `<strong>Chave gerada para: ${nome}</strong><br>
+        Funciona <strong>somente</strong> no computador que enviou o fingerprint acima.`;
+    } else {
+      aviso.innerHTML = `<strong>Envie esta chave para o cliente.</strong><br>
+        Ela funciona <strong>somente</strong> no computador que enviou o fingerprint acima.`;
+    }
+
+    const btnCopiar = document.getElementById('btnCopiar');
+    btnCopiar.textContent = 'Copiar';
+    btnCopiar.classList.remove('copiado');
+
+    res.classList.add('visible');
+  }
+
+  function copiarChave() {
+    const chave = document.getElementById('chaveValor').textContent;
+    navigator.clipboard.writeText(chave).then(() => {
+      const btn = document.getElementById('btnCopiar');
+      btn.textContent = '✔ Copiado!';
+      btn.classList.add('copiado');
+      setTimeout(() => {
+        btn.textContent = 'Copiar';
+        btn.classList.remove('copiado');
+      }, 2500);
+    });
+  }
+
+  // Enter no campo de fingerprint também gera
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('fingerprint').addEventListener('keydown', e => {
+      if (e.key === 'Enter') gerarChave();
+    });
+  });
+</script>
+</body>
+</html>
